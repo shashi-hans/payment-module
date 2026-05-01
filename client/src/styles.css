@@ -1,0 +1,477 @@
+/* ============================================================
+   Payments module — drop-in styles. Class prefix: pm-
+   ============================================================ */
+
+.pm-pay-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  transition: transform 0.05s ease, opacity 0.2s ease, filter 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 160px;
+}
+.pm-pay-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.pm-pay-btn:active:not(:disabled) { transform: translateY(1px); }
+.pm-pay-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.pm-pay-btn__spin {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: white;
+  animation: pm-spin 0.8s linear infinite;
+}
+
+/* Modal */
+.pm-backdrop {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+  animation: pm-fade 0.18s ease;
+  padding: 16px;
+}
+.pm-card {
+  width: 100%;
+  max-width: 440px;
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.1);
+  animation: pm-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: #0f172a;
+}
+
+.pm-card__head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.pm-logo { width: 28px; height: 28px; border-radius: 6px; }
+.pm-brand { font-weight: 600; font-size: 14px; color: #475569; }
+.pm-demo-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+/* Stepper */
+.pm-steps {
+  list-style: none; padding: 16px 20px 0;
+  margin: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.pm-step { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+.pm-step:not(:last-child)::after {
+  content: ''; position: absolute; top: 11px; left: calc(50% + 14px); right: calc(-50% + 14px);
+  height: 2px; background: #e2e8f0;
+}
+.pm-step--done:not(:last-child)::after { background: #10b981; }
+.pm-step__dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #e2e8f0; color: #64748b;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+  z-index: 1;
+}
+.pm-step--active .pm-step__dot {
+  background: #0f172a; color: white;
+  box-shadow: 0 0 0 4px rgba(15,23,42,0.1);
+}
+.pm-step--done .pm-step__dot { background: #10b981; color: white; }
+.pm-step__label { font-size: 11px; color: #64748b; }
+.pm-step--active .pm-step__label { color: #0f172a; font-weight: 600; }
+
+.pm-body {
+  padding: 24px 20px 20px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+
+.pm-icon {
+  position: relative;
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+.pm-icon svg { width: 28px; height: 28px; }
+.pm-icon--success {
+  background: #10b981;
+  animation: pm-icon-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+/* Expanding ring on success — three pulses spread across ~1.8s */
+.pm-icon--success::before,
+.pm-icon--success::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #10b981;
+  opacity: 0;
+  animation: pm-ring 1.4s ease-out 0.22s 1;
+}
+.pm-icon--success::after { animation-delay: 0.7s; }
+.pm-icon--success svg polyline {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: pm-draw 0.45s ease-out 0.22s forwards;
+}
+.pm-icon--failed {
+  background: #ef4444;
+  animation: pm-icon-pop 0.3s ease-out both, pm-shake 0.6s 0.32s ease-in-out 2;
+}
+.pm-icon--failed svg line {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: pm-draw 0.28s ease-out 0.18s forwards;
+}
+.pm-icon--failed svg line:nth-child(2) { animation-delay: 0.32s; }
+
+.pm-reveal { animation: pm-reveal 0.32s ease-out both; }
+
+/* ----- Coin animation (success/failure hold) ----- */
+.pm-coin-stage {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  margin: 8px 0 4px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #93c5fd 0%, #bfdbfe 55%, #dbeafe 100%);
+  box-shadow: inset 0 0 0 1px #bfdbfe;
+}
+.pm-coin-stage--failed {
+  background: linear-gradient(180deg, #64748b 0%, #94a3b8 60%, #cbd5e1 100%);
+  box-shadow: inset 0 0 0 1px #94a3b8;
+}
+
+/* Cloud shapes built with a base pill + two ::before/::after bumps, drifting
+   R→L for the parallax illusion behind the centered coin. */
+.pm-cloud {
+  position: absolute;
+  left: calc(100% + 100px);
+  background: white;
+  border-radius: 100px;
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.08));
+  animation: pm-cloud-accel 5s linear infinite;
+  pointer-events: none;
+}
+.pm-cloud::before,
+.pm-cloud::after {
+  content: '';
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+}
+.pm-cloud--sm { width: 32px; height: 11px; opacity: 0.85; }
+.pm-cloud--sm::before { width: 16px; height: 16px; top: -7px; left: 4px; }
+.pm-cloud--sm::after  { width: 12px; height: 12px; top: -5px; left: 18px; }
+
+.pm-cloud--md { width: 46px; height: 14px; opacity: 0.95; }
+.pm-cloud--md::before { width: 22px; height: 22px; top: -10px; left: 6px; }
+.pm-cloud--md::after  { width: 16px; height: 16px; top: -7px;  left: 26px; }
+
+.pm-cloud--lg { width: 62px; height: 17px; }
+.pm-cloud--lg::before { width: 28px; height: 28px; top: -13px; left: 10px; }
+.pm-cloud--lg::after  { width: 20px; height: 20px; top: -9px;  left: 36px; }
+
+.pm-coin-stage--failed .pm-cloud { background: #e2e8f0; }
+.pm-coin-stage--failed .pm-cloud::before,
+.pm-coin-stage--failed .pm-cloud::after { background: #e2e8f0; }
+
+/* 5 R→L passes within one 5s cycle, each shorter than the last so the
+   clouds visibly accelerate. The 0.05% offsets are effectively instant
+   snap-backs to the right edge between passes. */
+@keyframes pm-cloud-accel {
+  0%      { left: calc(100% + 100px); }
+  /* Pass 1: 0% → 32%   (1.6s — slow)   */
+  32%     { left: -120px; }
+  32.05%  { left: calc(100% + 100px); }
+  /* Pass 2: 32% → 58%  (1.3s)          */
+  58%     { left: -120px; }
+  58.05%  { left: calc(100% + 100px); }
+  /* Pass 3: 58% → 78%  (1.0s)          */
+  78%     { left: -120px; }
+  78.05%  { left: calc(100% + 100px); }
+  /* Pass 4: 78% → 92%  (0.7s)          */
+  92%     { left: -120px; }
+  92.05%  { left: calc(100% + 100px); }
+  /* Pass 5: 92% → 100% (0.4s — fast)   */
+  100%    { left: -120px; }
+}
+
+/* Tiny white sparkles drifting around the coin */
+.pm-sparkle {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 1px rgba(59,130,246,0.6);
+  opacity: 0;
+  animation-name: pm-sparkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  pointer-events: none;
+}
+@keyframes pm-sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50%      { opacity: 1; transform: scale(1.1); }
+}
+
+/* Hero coin — large, slightly squashed (3D-ish), centered. */
+.pm-coin {
+  position: absolute;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  color: #78350f;
+  background:
+    radial-gradient(ellipse at 35% 30%, #fffbeb 0%, #fde68a 30%, #f59e0b 65%, #b45309 100%);
+  border: 3px solid #b45309;
+  box-shadow:
+    inset 0 -6px 0 rgba(120, 53, 15, 0.4),
+    inset 0 4px 0 rgba(255, 255, 255, 0.55),
+    0 12px 24px rgba(180, 83, 9, 0.3);
+  pointer-events: none;
+}
+.pm-coin--hero {
+  top: 50%;
+  left: 50%;
+  width: 110px;
+  height: 110px;
+  font-size: 56px;
+  z-index: 2;
+  transform: translate(-50%, -50%) scaleY(0.86);
+  animation: pm-coin-bob 2.4s ease-in-out infinite;
+}
+@keyframes pm-coin-bob {
+  0%, 100% { transform: translate(-50%, -50%) scaleY(0.86); }
+  50%      { transform: translate(-50%, -54%) scaleY(0.86); }
+}
+.pm-icon--idle {
+  background: #fef3c7; color: #92400e;
+  font-weight: 700; font-size: 24px;
+}
+.pm-icon--spin {
+  border: 4px solid #e2e8f0;
+  border-top-color: #0f172a;
+  animation: pm-spin 0.9s linear infinite;
+  background: transparent;
+}
+
+.pm-title { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+.pm-sub { margin: 0; color: #64748b; font-size: 14px; }
+
+.pm-error {
+  margin-top: 16px; width: 100%;
+  background: #fef2f2; border: 1px solid #fecaca;
+  border-radius: 10px; padding: 12px 14px;
+  text-align: left;
+}
+.pm-error strong { color: #b91c1c; font-size: 14px; }
+.pm-error p { margin: 4px 0 0; font-size: 13px; color: #7f1d1d; }
+.pm-error small { display: block; margin-top: 6px; color: #991b1b; font-size: 11px; }
+
+.pm-receipt {
+  margin-top: 16px; width: 100%;
+  background: #f8fafc;
+  border-radius: 10px; padding: 12px 14px;
+}
+.pm-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; gap: 12px; }
+.pm-row + .pm-row { border-top: 1px solid #e2e8f0; }
+.pm-row__label { color: #64748b; font-size: 13px; }
+.pm-row__value { font-size: 13px; font-weight: 500; word-break: break-all; text-align: right; }
+.pm-mono { font-family: ui-monospace, SF Mono, Monaco, "Courier New", monospace; font-size: 12px; }
+
+.pm-footer {
+  padding: 16px 20px 20px;
+  display: flex; gap: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+.pm-btn {
+  flex: 1;
+  appearance: none; border: 0;
+  border-radius: 10px; padding: 12px 16px;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer;
+}
+.pm-btn--primary { color: white; }
+.pm-btn--primary:hover { filter: brightness(1.08); }
+.pm-btn--ghost {
+  background: transparent;
+  color: #64748b;
+}
+.pm-btn--ghost:hover { background: #f1f5f9; }
+.pm-btn--danger {
+  background: #fef2f2; color: #b91c1c;
+}
+.pm-btn--danger:hover { background: #fee2e2; }
+
+/* ----- Demo flow ----- */
+.pm-demo-amountbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #eef2ff, #fef3c7);
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px; color: #475569;
+}
+.pm-demo-amountbar strong { font-size: 16px; color: #0f172a; letter-spacing: 0.01em; }
+
+.pm-demo-body { padding-top: 18px; }
+
+.pm-method-list { list-style: none; margin: 12px 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.pm-method-row {
+  width: 100%;
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.05s ease, background 0.15s ease;
+}
+.pm-method-row:hover { border-color: #94a3b8; background: #f8fafc; }
+.pm-method-row:active { transform: translateY(1px); }
+.pm-method-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  color: white; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.pm-method-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pm-method-label { font-weight: 600; font-size: 14px; color: #0f172a; }
+.pm-method-desc { font-size: 12px; color: #64748b; margin-top: 2px; }
+.pm-method-chev { color: #94a3b8; font-size: 20px; flex-shrink: 0; }
+
+.pm-upi {
+  display: grid; grid-template-columns: auto 1fr; gap: 16px;
+  width: 100%;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 14px;
+  align-items: center;
+}
+.pm-upi__qr {
+  width: 120px; height: 120px;
+  border-radius: 8px;
+  background: white;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid #e2e8f0;
+}
+.pm-upi__side { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.pm-upi__side strong { font-size: 14px; color: #0f172a; }
+.pm-upi__side p { margin: 0; font-size: 12px; color: #64748b; }
+.pm-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pm-chip {
+  appearance: none; border: 1px solid #e2e8f0; background: white;
+  border-radius: 999px; padding: 5px 10px;
+  font-size: 12px; font-weight: 500; color: #475569;
+  cursor: pointer;
+}
+.pm-chip:hover { border-color: #94a3b8; }
+.pm-chip--active { background: #0f172a; color: white; border-color: #0f172a; }
+
+.pm-card-form { width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.pm-field { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.pm-field span { font-size: 12px; color: #64748b; font-weight: 500; }
+.pm-field input {
+  border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 10px 12px; font-size: 14px;
+  background: white; color: #0f172a;
+}
+.pm-field-row { display: flex; gap: 10px; }
+.pm-form-note { color: #94a3b8; font-size: 11px; margin-top: 4px; }
+
+.pm-tile-grid {
+  width: 100%;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.pm-tile {
+  appearance: none; border: 1px solid #e2e8f0; background: white;
+  border-radius: 10px; padding: 12px;
+  font-size: 13px; font-weight: 500; color: #0f172a;
+  cursor: pointer;
+  text-align: left;
+}
+.pm-tile:hover { border-color: #94a3b8; background: #f8fafc; }
+.pm-tile--active { border-color: #0f172a; background: #eef2ff; box-shadow: 0 0 0 2px rgba(15,23,42,0.06); }
+
+.pm-footer--col { flex-direction: column; gap: 10px; padding-top: 12px; }
+.pm-footer__row { display: flex; gap: 8px; width: 100%; }
+
+.pm-demo-hint {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  width: 100%;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.pm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.2);
+}
+.pm-btn:disabled:hover { filter: grayscale(0.2); background: inherit; }
+
+@keyframes pm-spin { to { transform: rotate(360deg); } }
+@keyframes pm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pm-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pm-icon-pop {
+  0%   { transform: scale(0.2); opacity: 0; }
+  60%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes pm-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pm-ring {
+  0%   { transform: scale(0.85); opacity: 0.6; }
+  100% { transform: scale(1.7);  opacity: 0;   }
+}
+@keyframes pm-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-5px); }
+  40%      { transform: translateX(5px); }
+  60%      { transform: translateX(-3px); }
+  80%      { transform: translateX(3px); }
+}
+@keyframes pm-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+/* Respect users who prefer reduced motion — tone down the icon pop/shake.
+   The coin-fly animation intentionally runs regardless: it's the whole point
+   of the 10-second hold and giving reduced-motion users a static screen for
+   that long would be worse than the motion itself. */
+@media (prefers-reduced-motion: reduce) {
+  .pm-icon--success,
+  .pm-icon--failed { animation: pm-fade 0.2s ease both; }
+  .pm-icon--success::before,
+  .pm-icon--success::after { display: none; }
+  .pm-icon--success svg polyline,
+  .pm-icon--failed svg line { animation: none; stroke-dashoffset: 0; }
+}
+

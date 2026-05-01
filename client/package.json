@@ -1,0 +1,19 @@
+{
+  "name": "@payments/react",
+  "version": "1.0.0",
+  "description": "React hooks + components for the Razorpay payments module",
+  "main": "src/index.js",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "peerDependencies": {
+    "react": ">=17",
+    "react-dom": ">=17"
+  }
+}
